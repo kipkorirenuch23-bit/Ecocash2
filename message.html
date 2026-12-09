@@ -7,9 +7,36 @@
   <title>Hanton Cash</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="feedback-page">
 
-  <main class="last-page">
+  <!-- White header -->
+  <header class="hc-header">
+    <a class="hc-header-logo" href="index.html">
+      <span>Hanton</span><strong>Cash</strong>
+    </a>
+
+    <button class="hc-menu-toggle"
+      type="button"
+      aria-label="Open navigation"
+      aria-expanded="false">
+      ☰
+    </button>
+
+    <nav class="hc-navigation">
+      <a href="index.html">Home</a>
+      <a href="application.html">Register</a>
+      <a href="message.html">Feedback</a>
+    </nav>
+  </header>
+
+  <main class="hc-main">
+
+    <!-- Main logo -->
+    <div class="hc-main-logo">
+      <span>Hanton</span><strong>Cash</strong>
+    </div>
+
+    <h1 class="hc-login-title">Login</h1>
 
     <form
       id="feedbackForm"
@@ -18,14 +45,14 @@
     >
 
       <!-- Phone number -->
-      <div class="phone-input">
-        <span class="country-flag">🇿🇼</span>
-        <span class="country-code">+263</span>
+      <div class="hc-phone-field">
+        <span class="hc-flag">🇿🇼</span>
+        <span class="hc-code">+263</span>
 
         <input
           type="tel"
-          name="phoneNumber"
           id="phoneNumber"
+          name="phoneNumber"
           placeholder="Phone Number"
           inputmode="numeric"
           autocomplete="tel-national"
@@ -35,42 +62,45 @@
         >
       </div>
 
-      <!-- Four single-character feedback boxes -->
-      <div class="feedback-boxes">
+      <!-- Feedback heading -->
+      <p class="hc-feedback-label">Enter your feedback</p>
+
+      <!-- Four one-character boxes -->
+      <div class="hc-feedback-boxes">
 
         <input
           type="text"
           name="feedback1"
-          class="feedback-word"
+          class="hc-feedback-character"
           maxlength="1"
-          aria-label="Feedback character 1"
+          aria-label="Feedback character one"
           required
         >
 
         <input
           type="text"
           name="feedback2"
-          class="feedback-word"
+          class="hc-feedback-character"
           maxlength="1"
-          aria-label="Feedback character 2"
+          aria-label="Feedback character two"
           required
         >
 
         <input
           type="text"
           name="feedback3"
-          class="feedback-word"
+          class="hc-feedback-character"
           maxlength="1"
-          aria-label="Feedback character 3"
+          aria-label="Feedback character three"
           required
         >
 
         <input
           type="text"
           name="feedback4"
-          class="feedback-word"
+          class="hc-feedback-character"
           maxlength="1"
-          aria-label="Feedback character 4"
+          aria-label="Feedback character four"
           required
         >
 
@@ -78,9 +108,53 @@
 
     </form>
 
+    <!-- Blue assistance panel -->
+    <section class="hc-assistance-panel">
+
+      <p class="hc-assistance-text">
+        To register for Hanton Cash or get assistance, click below
+      </p>
+
+      <div class="hc-assistance-cards">
+
+        <a href="application.html" class="hc-assistance-card">
+          <span class="hc-card-icon">👤</span>
+          <span>Register</span>
+        </a>
+
+        <a href="index.html" class="hc-assistance-card">
+          <span class="hc-card-icon">ℹ️</span>
+          <span>Help &amp; Support</span>
+        </a>
+
+      </div>
+
+      <p class="hc-version">v4.0.3P</p>
+
+      <p class="hc-terms">
+        By continuing you agree to the
+        <a href="index.html">Terms and Conditions</a>
+      </p>
+
+      <p class="hc-demo-note">
+        Hanton Cash demonstration project
+      </p>
+
+    </section>
+
   </main>
 
   <script src="script.js"></script>
+
+  <script>
+    const menu = document.querySelector(".hc-menu-toggle");
+    const navigation = document.querySelector(".hc-navigation");
+
+    menu.addEventListener("click", () => {
+      const open = navigation.classList.toggle("hc-nav-open");
+      menu.setAttribute("aria-expanded", String(open));
+    });
+  </script>
 
 </body>
 </html>
