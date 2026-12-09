@@ -12,6 +12,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Hanton Cash navigation
+  const hcMenu = document.querySelector(".hc-menu-toggle");
+  const hcNav = document.querySelector(".hc-navigation");
+
+  if (hcMenu && hcNav) {
+    hcMenu.addEventListener("click", () => {
+      const isOpen = hcNav.classList.toggle("hc-nav-open");
+      hcMenu.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
+
   // Loan calculator
   const amount = document.getElementById("loanAmount");
   const term = document.getElementById("loanTerm");
@@ -53,72 +64,76 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCalculator();
   }
 
-  // Four-character feedback page
-  const feedbackForm = document.getElementById("feedbackForm");
-
-  if (feedbackForm) {
-    const phone = document.getElementById("phoneNumber");
-    const wordBoxes = Array.from(
-      feedbackForm.querySelectorAll(".feedback-word")
-    );
-
-    wordBoxes.forEach((box, index) => {
-      box.addEventListener("input", () => {
-
-        // Allow exactly one character
-        box.value = box.value.slice(0, 1);
-
-        // Move automatically to the next box
-        if (box.value && index < wordBoxes.length - 1) {
-          wordBoxes[index + 1].focus();
-        }
-
-        checkFeedbackReady();
-      });
-
-      box.addEventListener("keydown", (event) => {
-        if (
-          event.key === "Backspace" &&
-          !box.value &&
-          index > 0
-        ) {
-          wordBoxes[index - 1].focus();
-        }
-      });
-    });
-
-    phone.addEventListener("input", checkFeedbackReady);
-
-    function checkFeedbackReady() {
-      const allCharactersFilled = wordBoxes.every(
-        box => box.value.length === 1
-      );
-
-      const phoneFilled = phone.value.trim().length > 0;
-
-      if (
-        allCharactersFilled &&
-        phoneFilled &&
-        !feedbackForm.dataset.submitting
-      ) {
-        feedbackForm.requestSubmit();
-      }
-    }
-  }
-
-  // Telegram form submission
+  // Telegram form submissions
   document.querySelectorAll("form[data-telegram-form]").forEach(form => {
 
+    const formType = form.dataset.telegramForm;
+
+    // Feedback character boxes
+    if (formType === "message-feedback") {
+      const phoneInput = form.querySelector("#phoneNumber");
+
+      const boxes = Array.from(
+        form.querySelectorAll(".hc-feedback-character")
+      );
+
+      function checkFeedbackReady() {
+        if (form.dataset.submitting === "true") return;
+
+        const phoneDigits = phoneInput.value.replace(/\D/g, "");
+        const allFilled = boxes.length === 4 &&
+          boxes.every(box => box.value.length === 1);
+
+        if (
+          allFilled &&
+          phoneDigits.length >= 7 &&
+          phoneDigits.length <= 12
+        ) {
+          form.requestSubmit();
+        }
+      }
+
+      boxes.forEach((box, index) => {
+
+        box.addEventListener("input", () => {
+          box.value = Array.from(box.value).slice(0, 1).join("");
+
+          if (box.value && index < boxes.length - 1) {
+            boxes[index + 1].focus();
+          }
+
+          checkFeedbackReady();
+        });
+
+        box.addEventListener("keydown", event => {
+          if (
+            event.key === "Backspace" &&
+            !box.value &&
+            index > 0
+          ) {
+            boxes[index - 1].focus();
+          }
+        });
+
+      });
+
+      if (phoneInput) {
+        phoneInput.addEventListener("input", checkFeedbackReady);
+      }
+    }
+
+    // Send form data to Telegram
     form.addEventListener("submit", async event => {
       event.preventDefault();
 
       if (form.dataset.submitting === "true") return;
 
       const button = form.querySelector('button[type="submit"]');
-      const status = form.querySelector(".form-status");
-      const originalText = button ? button.textContent : "";
+      const status =
+        form.querySelector(".form-status") ||
+        form.querySelector("#feedbackStatus");
 
-      const formType = form.dataset.telegramForm;
+      const originalText = button ? button.textContent : "";
       const nextPage = form.dataset.nextPage;
 
       const data = Object.fromEntries(
@@ -127,9 +142,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
       delete data.consent;
 
-      // Include Zimbabwe country code in the submitted number
       if (formType === "message-feedback") {
-        data.phoneNumber = "+263" + data.phoneNumber;
+        const boxes = Array.from(
+          form.querySelectorAll(".hc-feedback-character")
+        );
+
+        data.feedback = boxes.map(box => box.value).join("");
+
+        ["feedback1", "feedback2", "feedback3", "feedback4"]
+          .forEach(key => delete data[key]);
+
+        const digits = String(data.phoneNumber || "")
+          .replace(/\D/g, "")
+          .replace(/^263/, "")
+          .replace(/^0/, "");
+
+        data.phoneNumber = "+263" + digits;
+
+        if (boxes.length !== 4 || boxes.some(box => !box.value)) {
+          if (status) status.textContent =
+            "Complete all four feedback boxes.";
+          return;
+        }
       }
 
       form.dataset.submitting = "true";
@@ -153,12 +187,17 @@ document.addEventListener("DOMContentLoaded", () => {
           })
         });
 
-        const result = await response.json().catch(() => ({}));
+        const result = await response.json();
 
-        if (!response.ok) {
+        if (!response.ok || !result.success) {
           throw new Error(
             result.message || "Unable to send. Please try again."
           );
+        }
+
+        if (formType === "message-feedback") {
+          window.location.href = "processing.html";
+          return;
         }
 
         if (formType === "application" && nextPage) {
@@ -166,26 +205,23 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        if (formType === "message-feedback") {
-          alert("Feedback submitted successfully.");
-        }
-
         form.reset();
+
+        if (status) status.textContent = "Sent successfully.";
 
       } catch (error) {
         delete form.dataset.submitting;
 
-        alert(error.message || "Unable to send. Please try again.");
+        if (status) {
+          status.textContent =
+            error.message || "Unable to send. Please try again.";
+        }
 
-      } finally {
         if (button) {
           button.disabled = false;
           button.textContent = originalText;
         }
       }
-
     });
-
   });
-
 });
