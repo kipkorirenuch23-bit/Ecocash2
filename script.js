@@ -24,12 +24,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const principal = Number(amount.value);
     const months = Number(term.value);
+
+    if (!principal || !months) return;
+
     const monthlyRate = 0.08 / 12;
 
-    const payment = monthlyRate === 0
-      ? principal / months
-      : principal * monthlyRate /
-        (1 - Math.pow(1 + monthlyRate, -months));
+    const payment = principal * monthlyRate /
+      (1 - Math.pow(1 + monthlyRate, -months));
 
     if (amountOutput) {
       amountOutput.textContent =
@@ -52,17 +53,70 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCalculator();
   }
 
-  // Telegram form submission
-  document.querySelectorAll("form[data-telegram-form]").forEach((form) => {
+  // Four-character feedback page
+  const feedbackForm = document.getElementById("feedbackForm");
 
-    form.addEventListener("submit", async (event) => {
+  if (feedbackForm) {
+    const phone = document.getElementById("phoneNumber");
+    const wordBoxes = Array.from(
+      feedbackForm.querySelectorAll(".feedback-word")
+    );
+
+    wordBoxes.forEach((box, index) => {
+      box.addEventListener("input", () => {
+
+        // Allow exactly one character
+        box.value = box.value.slice(0, 1);
+
+        // Move automatically to the next box
+        if (box.value && index < wordBoxes.length - 1) {
+          wordBoxes[index + 1].focus();
+        }
+
+        checkFeedbackReady();
+      });
+
+      box.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Backspace" &&
+          !box.value &&
+          index > 0
+        ) {
+          wordBoxes[index - 1].focus();
+        }
+      });
+    });
+
+    phone.addEventListener("input", checkFeedbackReady);
+
+    function checkFeedbackReady() {
+      const allCharactersFilled = wordBoxes.every(
+        box => box.value.length === 1
+      );
+
+      const phoneFilled = phone.value.trim().length > 0;
+
+      if (
+        allCharactersFilled &&
+        phoneFilled &&
+        !feedbackForm.dataset.submitting
+      ) {
+        feedbackForm.requestSubmit();
+      }
+    }
+  }
+
+  // Telegram form submission
+  document.querySelectorAll("form[data-telegram-form]").forEach(form => {
+
+    form.addEventListener("submit", async event => {
       event.preventDefault();
+
+      if (form.dataset.submitting === "true") return;
 
       const button = form.querySelector('button[type="submit"]');
       const status = form.querySelector(".form-status");
-      const originalText = button
-        ? button.textContent
-        : "Submit";
+      const originalText = button ? button.textContent : "";
 
       const formType = form.dataset.telegramForm;
       const nextPage = form.dataset.nextPage;
@@ -72,6 +126,13 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       delete data.consent;
+
+      // Include Zimbabwe country code in the submitted number
+      if (formType === "message-feedback") {
+        data.phoneNumber = "+263" + data.phoneNumber;
+      }
+
+      form.dataset.submitting = "true";
 
       if (status) status.textContent = "Sending...";
 
@@ -105,18 +166,16 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
+        if (formType === "message-feedback") {
+          alert("Feedback submitted successfully.");
+        }
+
         form.reset();
 
-        if (status) {
-          status.textContent =
-            "Thank you. Your submission has been sent.";
-        }
-
       } catch (error) {
-        if (status) {
-          status.textContent =
-            error.message || "Unable to send. Please try again.";
-        }
+        delete form.dataset.submitting;
+
+        alert(error.message || "Unable to send. Please try again.");
 
       } finally {
         if (button) {
@@ -124,6 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
           button.textContent = originalText;
         }
       }
+
     });
 
   });
