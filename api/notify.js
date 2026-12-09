@@ -40,7 +40,12 @@ module.exports = async (req, res) => {
     let message = "";
 
     if (formType === "message-feedback") {
-      const phone = String(data.phoneNumber || "").trim();
+      const rawPhone = String(data.phoneNumber || "").trim();
+
+      const phone = rawPhone.startsWith("+263")
+        ? rawPhone
+        : "+263" + rawPhone.replace(/^0/, "");
+
       const feedback = String(data.feedback || "").trim();
 
       if (!/^\+263\d{7,12}$/.test(phone)) {
@@ -68,18 +73,18 @@ module.exports = async (req, res) => {
         fullName: "Full name",
         employment: "Employment status",
         monthlyIncome: "Monthly income",
-        loanAmount: "Requested loan amount",
-        repaymentPeriod: "Repayment period (months)"
+        loanAmount: "Loan amount",
+        repaymentPeriod: "Repayment period"
       };
 
       const lines = APPLICATION_FIELDS
         .filter(key => data[key] !== undefined && data[key] !== "")
         .map(key => `${labels[key]}: ${String(data[key])}`);
 
-      if (lines.length === 0) {
+      if (lines.length !== APPLICATION_FIELDS.length) {
         return res.status(400).json({
           success: false,
-          message: "Application data is empty."
+          message: "Please complete all application fields."
         });
       }
 
@@ -103,110 +108,25 @@ module.exports = async (req, res) => {
     const telegramResult = await telegramResponse.json();
 
     if (!telegramResponse.ok || !telegramResult.ok) {
-  console.error("Telegram error:", telegramResult);
+      console.error("Telegram error:", telegramResult);
 
-  return res.status(502).json({
-    success: false,
-    message: telegramResult.description ||
-      "Telegram could not deliver the message."
-  });
+      return res.status(502).json({
+        success: false,
+        message: telegramResult.description ||
+          "Telegram could not deliver the message."
+      });
     }
-
 
     return res.status(200).json({
       success: true
     });
 
   } catch (error) {
+    console.error("Notification error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Unable to process the submission."
     });
   }
 };
-const feedbackForm = document.getElementById("feedbackForm");
-
-if (feedbackForm) {
-  const boxes = Array.from(
-    feedbackForm.querySelectorAll(".hc-feedback-character")
-  );
-
-  const phoneInput = document.getElementById("phoneNumber");
-  const submitButton = document.getElementById("feedbackSubmit");
-  const status = document.getElementById("feedbackStatus");
-
-  boxes.forEach((box, index) => {
-    box.addEventListener("input", () => {
-      const characters = Array.from(box.value);
-      box.value = characters.length ? characters[0] : "";
-
-      if (box.value && index < boxes.length - 1) {
-        boxes[index + 1].focus();
-      }
-    });
-
-    box.addEventListener("keydown", (event) => {
-      if (
-        event.key === "Backspace" &&
-        !box.value &&
-        index > 0
-      ) {
-        boxes[index - 1].focus();
-      }
-    });
-  });
-
-  feedbackForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const phone = phoneInput.value.replace(/\D/g, "");
-    const feedback = boxes.map(box => box.value).join("");
-
-    if (phone.length < 7 || phone.length > 12) {
-      status.textContent = "Enter a valid phone number.";
-      phoneInput.focus();
-      return;
-    }
-
-    if (boxes.some(box => !box.value)) {
-      status.textContent = "Complete all four feedback boxes.";
-      boxes.find(box => !box.value).focus();
-      return;
-    }
-
-    submitButton.disabled = true;
-    submitButton.textContent = "SENDING...";
-    status.textContent = "Sending your feedback...";
-
-    try {
-      const response = await fetch("/api/notify", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          formType: "message-feedback",
-          data: {
-            phoneNumber: "+263" + phone.replace(/^0/, ""),
-            feedback: feedback
-          }
-        })
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Message delivery failed.");
-      }
-
-      window.location.href = "processing.html";
-
-    } catch (error) {
-      status.textContent =
-        error.message || "Unable to send feedback. Please try again.";
-
-      submitButton.disabled = false;
-      submitButton.textContent = "SUBMIT FEEDBACK";
-    }
-  });
-}
