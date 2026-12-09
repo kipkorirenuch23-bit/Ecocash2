@@ -494,3 +494,107 @@ form > label:not(.consent):not(.phone-field):not(.sr-only) {
     padding-top: 48px;
   }
 }
+
+/* HANTON CASH - FINAL FEEDBACK PAGE */
+
+.last-page {
+  min-height: 100vh;
+  width: 100%;
+  background: #e7e8ec;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+}
+
+#feedbackForm {
+  width: 100%;
+  max-width: 560px;
+}
+
+/* Phone number field */
+
+.phone-input {
+  width: 100%;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  background: #ffffff;
+  border: 2px solid #315777;
+  border-radius: 10px;
+  margin-bottom: 75px;
+}
+
+.country-flag {
+  font-size: 25px;
+  flex-shrink: 0;
+}
+
+.country-code {
+  font-size: 18px;
+  color: #222222;
+  white-space: nowrap;
+}
+
+.phone-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 18px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #222222;
+}
+
+.phone-input input::placeholder {
+  color: #999999;
+}
+
+/* Four single-character boxes */
+
+.feedback-boxes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.feedback-word {
+  box-sizing: border-box;
+  width: 68px;
+  height: 80px;
+  min-width: 0;
+  padding: 5px;
+  border: 2px solid #315777;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #222222;
+  font-size: 24px;
+  font-weight: 500;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.feedback-word:focus,
+.phone-input:focus-within {
+  border-color: #0752a0;
+}
+
+@media (max-width: 380px) {
+  .feedback-boxes {
+    gap: 9px;
+  }
+
+  .feedback-word {
+    width: 61px;
+    height: 75px;
+  }
+}
