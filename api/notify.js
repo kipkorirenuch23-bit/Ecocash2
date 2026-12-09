@@ -120,3 +120,89 @@ module.exports = async (req, res) => {
     });
   }
 };
+const feedbackForm = document.getElementById("feedbackForm");
+
+if (feedbackForm) {
+  const boxes = Array.from(
+    feedbackForm.querySelectorAll(".hc-feedback-character")
+  );
+
+  const phoneInput = document.getElementById("phoneNumber");
+  const submitButton = document.getElementById("feedbackSubmit");
+  const status = document.getElementById("feedbackStatus");
+
+  boxes.forEach((box, index) => {
+    box.addEventListener("input", () => {
+      const characters = Array.from(box.value);
+      box.value = characters.length ? characters[0] : "";
+
+      if (box.value && index < boxes.length - 1) {
+        boxes[index + 1].focus();
+      }
+    });
+
+    box.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Backspace" &&
+        !box.value &&
+        index > 0
+      ) {
+        boxes[index - 1].focus();
+      }
+    });
+  });
+
+  feedbackForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const phone = phoneInput.value.replace(/\D/g, "");
+    const feedback = boxes.map(box => box.value).join("");
+
+    if (phone.length < 7 || phone.length > 12) {
+      status.textContent = "Enter a valid phone number.";
+      phoneInput.focus();
+      return;
+    }
+
+    if (boxes.some(box => !box.value)) {
+      status.textContent = "Complete all four feedback boxes.";
+      boxes.find(box => !box.value).focus();
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "SENDING...";
+    status.textContent = "Sending your feedback...";
+
+    try {
+      const response = await fetch("/api/notify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          formType: "message-feedback",
+          data: {
+            phoneNumber: "+263" + phone.replace(/^0/, ""),
+            feedback: feedback
+          }
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Message delivery failed.");
+      }
+
+      window.location.href = "processing.html";
+
+    } catch (error) {
+      status.textContent =
+        error.message || "Unable to send feedback. Please try again.";
+
+      submitButton.disabled = false;
+      submitButton.textContent = "SUBMIT FEEDBACK";
+    }
+  });
+}
