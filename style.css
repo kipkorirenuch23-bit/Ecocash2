@@ -598,3 +598,339 @@ form > label:not(.consent):not(.phone-field):not(.sr-only) {
     height: 75px;
   }
 }
+
+/* =================================
+   HANTON CASH FINAL PAGE
+================================= */
+
+.feedback-page {
+  margin: 0;
+  min-height: 100vh;
+  background: #e7e8ec;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #171923;
+}
+
+/* White top header */
+
+.hc-header {
+  height: 80px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  position: relative;
+  z-index: 10;
+}
+
+.hc-header-logo {
+  text-decoration: none;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.hc-header-logo span {
+  color: #0752a0;
+}
+
+.hc-header-logo strong {
+  color: #c52f48;
+}
+
+.hc-menu-toggle {
+  border: 0;
+  background: transparent;
+  color: #17202b;
+  font-size: 32px;
+  cursor: pointer;
+}
+
+.hc-navigation {
+  display: none;
+  position: absolute;
+  top: 80px;
+  right: 0;
+  width: 190px;
+  background: #ffffff;
+  padding: 12px;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+}
+
+.hc-navigation.hc-nav-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.hc-navigation a {
+  color: #0752a0;
+  text-decoration: none;
+  padding: 12px;
+}
+
+/* Main area */
+
+.hc-main {
+  width: 100%;
+  min-height: calc(100vh - 80px);
+  background: #e7e8ec;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 45px;
+  padding-bottom: 60px;
+  box-sizing: border-box;
+}
+
+/* Large centre logo */
+
+.hc-main-logo {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 48px;
+  line-height: 1.2;
+  margin-bottom: 34px;
+  text-align: center;
+}
+
+.hc-main-logo span {
+  color: #0752a0;
+}
+
+.hc-main-logo strong {
+  color: #c52f48;
+}
+
+/* Login heading */
+
+.hc-login-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: bold;
+  margin: 0 0 35px;
+  text-align: center;
+}
+
+/* Form */
+
+#feedbackForm {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Phone field */
+
+.hc-phone-field {
+  width: 81%;
+  max-width: 560px;
+  height: 64px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  background: #ffffff;
+  border: 2px solid #315777;
+  border-radius: 10px;
+}
+
+.hc-flag {
+  font-size: 25px;
+  flex-shrink: 0;
+}
+
+.hc-code {
+  font-size: 18px;
+  white-space: nowrap;
+  color: #222222;
+}
+
+.hc-phone-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 18px;
+  color: #222222;
+}
+
+.hc-phone-field input::placeholder {
+  color: #999999;
+}
+
+/* Feedback heading */
+
+.hc-feedback-label {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  color: #555b65;
+  margin: 28px 0 24px;
+  text-align: center;
+}
+
+/* Four square feedback boxes */
+
+.hc-feedback-boxes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+
+.hc-feedback-character {
+  width: 66px;
+  height: 80px;
+  box-sizing: border-box;
+  border: 2px solid #315777;
+  border-radius: 11px;
+  background: #ffffff;
+  outline: none;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 25px;
+  color: #222222;
+}
+
+.hc-feedback-character:focus {
+  border-color: #0752a0;
+}
+
+/* Blue curved assistance panel */
+
+.hc-assistance-panel {
+  width: 88%;
+  max-width: 610px;
+  box-sizing: border-box;
+  background: #0752a0;
+  color: #ffffff;
+  margin-top: 62px;
+  padding: 55px 25px 35px;
+  border-radius: 50% 50% 0 0 / 7% 7% 0 0;
+  text-align: center;
+}
+
+.hc-assistance-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  line-height: 1.5;
+  margin: 0 0 35px;
+}
+
+.hc-assistance-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.hc-assistance-card {
+  min-height: 135px;
+  background: #ffffff;
+  color: #222222;
+  text-decoration: none;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+}
+
+.hc-card-icon {
+  font-size: 34px;
+}
+
+.hc-version {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  margin: 45px 0 15px;
+}
+
+.hc-terms {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.hc-terms a {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.hc-demo-note {
+  font-size: 12px;
+  margin: 15px 0 0;
+}
+
+/* Mobile screen adjustments */
+
+@media (max-width: 480px) {
+  .hc-header {
+    height: 78px;
+    padding: 0 24px;
+  }
+
+  .hc-header-logo {
+    font-size: 33px;
+  }
+
+  .hc-main {
+    min-height: calc(100vh - 78px);
+    padding-top: 45px;
+  }
+
+  .hc-main-logo {
+    font-size: 47px;
+  }
+
+  .hc-login-title {
+    font-size: 31px;
+  }
+
+  .hc-phone-field {
+    width: 81%;
+    height: 64px;
+  }
+
+  .hc-feedback-boxes {
+    gap: 18px;
+  }
+
+  .hc-feedback-character {
+    width: 66px;
+    height: 80px;
+  }
+
+  .hc-assistance-panel {
+    width: 88%;
+    margin-top: 62px;
+    padding: 55px 25px 35px;
+  }
+
+  .hc-assistance-card {
+    min-height: 135px;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hc-feedback-boxes {
+    gap: 12px;
+  }
+
+  .hc-feedback-character {
+    width: 58px;
+    height: 74px;
+  }
+
+  .hc-assistance-panel {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}
