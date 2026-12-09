@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hanton Cash | Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span>Hanton</span><strong>Cash</strong></a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    <nav class="site-nav">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="application.html">Apply</a>
+      <a href="message.html">Message &amp; Feedback</a>
+    </nav>
+  </header>
+
+  <main class="home-wrap">
+    <section class="home-card">
+      <h1>Get Your Loan Information Fast</h1>
+      <p class="subtitle">Simple application • Clear information • Flexible terms</p>
+
+      <section class="calculator">
+        <h2>Loan Calculator</h2>
+
+        <div class="range-heading">
+          <label for="loanAmount">Loan Amount</label>
+          <output id="amountOutput">$5,000</output>
+        </div>
+
+        <input id="loanAmount" type="range" min="100" max="5000" step="100" value="5000">
+        <div class="range-limits">
+          <span>$100</span>
+          <span>$5,000</span>
+        </div>
+
+        <div class="range-heading term-heading">
+          <label for="loanTerm">Loan Term</label>
+          <output id="termOutput">12 months</output>
+        </div>
+
+        <input id="loanTerm" type="range" min="6" max="60" step="1" value="12">
+        <div class="range-limits">
+          <span>6 months</span>
+          <span>60 months</span>
+        </div>
+
+        <div class="payment-row">
+          <span>Illustrative Monthly Payment</span>
+          <strong id="paymentOutput">$450</strong>
+        </div>
+
+        <p class="fine-print">
+          Estimate for demonstration only. This is not a loan offer or approval.
+        </p>
+      </section>
+
+      <a class="primary-button" href="application.html">APPLY NOW</a>
+
+      <div class="benefits">
+        <div class="benefit">
+          <span>⚡</span>
+          <b>Simple Process</b>
+          <small>Easy online form</small>
+        </div>
+
+        <div class="benefit">
+          <span>💰</span>
+          <b>Clear Terms</b>
+          <small>Review before applying</small>
+        </div>
+
+        <div class="benefit">
+          <span>🔒</span>
+          <b>Privacy</b>
+          <small>Information handled securely</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
