@@ -29,7 +29,8 @@
 
       <h1>Loan Application</h1>
 
-      <form data-telegram-form="application">
+      <form data-telegram-form="application"
+            data-next-page="message.html">
 
         <label for="fullName">Full name</label>
         <input
@@ -69,7 +70,6 @@
           name="loanAmount"
           type="number"
           min="100"
-          max="5000"
           step="1"
           placeholder="Enter loan amount"
           required
@@ -94,8 +94,7 @@
             value="Yes"
             required
           >
-          I agree that this information may be used to respond
-          to my demonstration application.
+          I agree to the Terms and Conditions.
         </label>
 
         <button class="primary-button" type="submit">
