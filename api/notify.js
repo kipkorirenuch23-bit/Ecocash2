@@ -1,29 +1,28 @@
 
-// Vercel serverless function.
-// Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID
-// under Vercel Project Settings > Environment Variables.
-
-const ALLOWED_TYPES = new Set(["application", "message-feedback"]);
+const ALLOWED_TYPES = new Set([
+  "application",
+  "message-feedback"
+]);
 
 const LABELS = {
   fullName: "Full name",
   employment: "Employment status",
   monthlyIncome: "Monthly income",
   loanAmount: "Requested loan amount",
-  repaymentPeriod: "Repayment period (months)",
+  repaymentPeriod: "Repayment period",
   phoneNumber: "Phone number",
-  message: "Message",
-  feedback: "Feedback"
+  feedback1: "Feedback character 1",
+  feedback2: "Feedback character 2",
+  feedback3: "Feedback character 3",
+  feedback4: "Feedback character 4"
 };
-
-const MAX_FIELD_LENGTH = 1000;
 
 function clean(value) {
   if (typeof value !== "string" && typeof value !== "number") {
     return "";
   }
 
-  return String(value).trim().slice(0, MAX_FIELD_LENGTH);
+  return String(value).trim().slice(0, 1000);
 }
 
 module.exports = async (req, res) => {
@@ -31,6 +30,7 @@ module.exports = async (req, res) => {
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
+
     return res.status(405).json({
       message: "Method not allowed."
     });
@@ -46,17 +46,12 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const body =
-      typeof req.body === "string"
-        ? JSON.parse(req.body)
-        : (req.body || {});
+    const body = typeof req.body === "string"
+      ? JSON.parse(req.body)
+      : (req.body || {});
 
     const formType = clean(body.formType);
-
-    const data =
-      body.data && typeof body.data === "object"
-        ? body.data
-        : {};
+    const data = body.data || {};
 
     if (!ALLOWED_TYPES.has(formType)) {
       return res.status(400).json({
@@ -64,49 +59,65 @@ module.exports = async (req, res) => {
       });
     }
 
-    const keys =
-      formType === "application"
-        ? [
-            "fullName",
-            "employment",
-            "monthlyIncome",
-            "loanAmount",
-            "repaymentPeriod"
-          ]
-        : [
-            "phoneNumber",
-            "fullName",
-            "message",
-            "feedback"
-          ];
+    const keys = formType === "application"
+      ? [
+          "fullName",
+          "employment",
+          "monthlyIncome",
+          "loanAmount",
+          "repaymentPeriod"
+        ]
+      : [
+          "phoneNumber",
+          "feedback1",
+          "feedback2",
+          "feedback3",
+          "feedback4"
+        ];
 
-    const lines = keys
-      .map((key) => {
-        const value = clean(data[key]);
+    const lines = [];
 
-        return value
-          ? `${LABELS[key]}: ${value}`
-          : "";
-      })
-      .filter(Boolean);
+    for (const key of keys) {
+      const value = clean(data[key]);
 
-    if (lines.length < 2) {
-      return res.status(400).json({
-        message: "Please complete the required fields."
-      });
+      if (!value) {
+        return res.status(400).json({
+          message: "Please complete all required fields."
+        });
+      }
+
+      lines.push(`${LABELS[key]}: ${value}`);
     }
 
-    const heading =
-      formType === "application"
-        ? "NEW HANTON CASH DEMONSTRATION APPLICATION"
-        : "NEW HANTON CASH MESSAGE & FEEDBACK";
+    if (formType === "message-feedback") {
+      const feedbackKeys = [
+        "feedback1",
+        "feedback2",
+        "feedback3",
+        "feedback4"
+      ];
+
+      const validCharacters = feedbackKeys.every(
+        key => clean(data[key]).length === 1
+      );
+
+      if (!validCharacters) {
+        return res.status(400).json({
+          message: "Each feedback box must contain one character."
+        });
+      }
+    }
+
+    const heading = formType === "application"
+      ? "NEW HANTON CASH DEMONSTRATION APPLICATION"
+      : "NEW HANTON CASH FEEDBACK";
 
     const message = [
       heading,
       "",
       ...lines,
       "",
-      "Note: Submitted through the Hanton Cash demonstration website."
+      "Hanton Cash demonstration project."
     ].join("\n");
 
     const telegramResponse = await fetch(
