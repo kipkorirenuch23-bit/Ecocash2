@@ -4,144 +4,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hanton Cash | Message &amp; Feedback</title>
+  <title>Hanton Cash</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <span>Hanton</span><strong>Cash</strong>
-    </a>
+  <main class="last-page">
 
-    <button class="menu-toggle" type="button"
-      aria-label="Open menu" aria-expanded="false">☰</button>
+    <form
+      id="feedbackForm"
+      data-telegram-form="message-feedback"
+      autocomplete="off"
+    >
 
-    <nav class="site-nav">
-      <a href="index.html">Home</a>
-      <a href="application.html">Apply</a>
-      <a href="message.html" aria-current="page">
-        Message &amp; Feedback
-      </a>
-    </nav>
-  </header>
-
-  <main class="contact-wrap">
-
-    <section class="contact-content">
-
-      <div class="contact-heading">
-        <div class="large-brand">
-          <span>Hanton</span><strong>Cash</strong>
-        </div>
-
-        <h1>Message &amp; Feedback</h1>
-      </div>
-
-      <form class="four-box-form"
-        data-telegram-form="message-feedback">
-
-        <!-- BOX 1: PHONE NUMBER -->
-        <label class="phone-field" for="contactPhone">
-          <span aria-hidden="true">☎</span>
-
-          <input
-            id="contactPhone"
-            name="phoneNumber"
-            type="tel"
-            placeholder="Phone Number"
-            autocomplete="tel"
-            required
-            maxlength="25"
-          >
-        </label>
-
-        <!-- BOX 2: FULL NAME -->
-        <label class="sr-only" for="contactName">
-          Full name
-        </label>
+      <!-- Phone number -->
+      <div class="phone-input">
+        <span class="country-flag">🇿🇼</span>
+        <span class="country-code">+263</span>
 
         <input
-          id="contactName"
-          name="fullName"
-          type="text"
-          placeholder="Full Name"
+          type="tel"
+          name="phoneNumber"
+          id="phoneNumber"
+          placeholder="Phone Number"
+          inputmode="numeric"
+          autocomplete="tel-national"
+          pattern="[0-9]{7,12}"
+          maxlength="12"
           required
-          maxlength="100"
+        >
+      </div>
+
+      <!-- Four single-character feedback boxes -->
+      <div class="feedback-boxes">
+
+        <input
+          type="text"
+          name="feedback1"
+          class="feedback-word"
+          maxlength="1"
+          aria-label="Feedback character 1"
+          required
         >
 
-        <!-- BOX 3: MESSAGE -->
-        <label class="sr-only" for="customerMessage">
-          Your message
-        </label>
-
-        <textarea
-          id="customerMessage"
-          name="message"
-          placeholder="Write your message"
-          rows="2"
+        <input
+          type="text"
+          name="feedback2"
+          class="feedback-word"
+          maxlength="1"
+          aria-label="Feedback character 2"
           required
-          maxlength="1000"
-        ></textarea>
+        >
 
-        <!-- BOX 4: FEEDBACK -->
-        <label class="sr-only" for="customerFeedback">
-          Your feedback
-        </label>
-
-        <textarea
-          id="customerFeedback"
-          name="feedback"
-          placeholder="Share your feedback"
-          rows="2"
+        <input
+          type="text"
+          name="feedback3"
+          class="feedback-word"
+          maxlength="1"
+          aria-label="Feedback character 3"
           required
-          maxlength="1000"
-        ></textarea>
+        >
 
-        <button class="primary-button" type="submit">
-          SEND MESSAGE &amp; FEEDBACK
-        </button>
+        <input
+          type="text"
+          name="feedback4"
+          class="feedback-word"
+          maxlength="1"
+          aria-label="Feedback character 4"
+          required
+        >
 
-        <p
-          class="form-status contact-status"
-          role="status"
-          aria-live="polite"
-        ></p>
+      </div>
 
-      </form>
-
-      <!-- BLUE SUPPORT SECTION -->
-      <section class="blue-panel">
-
-        <p>
-          Need assistance? Send us your message or feedback.
-        </p>
-
-        <div class="support-tiles">
-
-          <a class="support-tile" href="application.html">
-            <span>📝</span>
-            Loan Application
-          </a>
-
-          <a class="support-tile" href="index.html">
-            <span>ℹ️</span>
-            Home
-          </a>
-
-        </div>
-
-        <p class="version">
-          Hanton Cash • Demonstration project
-        </p>
-
-        <p class="terms-note">
-          Do not submit passwords, wallet PINs or verification codes.
-        </p>
-
-      </section>
-
-    </section>
+    </form>
 
   </main>
 
