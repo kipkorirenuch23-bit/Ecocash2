@@ -1,37 +1,18 @@
 
-const ALLOWED_TYPES = new Set([
-  "application",
-  "message-feedback"
-]);
+const ALLOWED_TYPES = new Set(["application", "message-feedback"]);
 
-const LABELS = {
-  fullName: "Full name",
-  employment: "Employment status",
-  monthlyIncome: "Monthly income",
-  loanAmount: "Requested loan amount",
-  repaymentPeriod: "Repayment period",
-  phoneNumber: "Phone number",
-  feedback1: "Feedback character 1",
-  feedback2: "Feedback character 2",
-  feedback3: "Feedback character 3",
-  feedback4: "Feedback character 4"
-};
-
-function clean(value) {
-  if (typeof value !== "string" && typeof value !== "number") {
-    return "";
-  }
-
-  return String(value).trim().slice(0, 1000);
-}
+const APPLICATION_FIELDS = [
+  "fullName",
+  "employment",
+  "monthlyIncome",
+  "loanAmount",
+  "repaymentPeriod"
+];
 
 module.exports = async (req, res) => {
-  res.setHeader("Content-Type", "application/json");
-
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-
     return res.status(405).json({
+      success: false,
       message: "Method not allowed."
     });
   }
@@ -41,84 +22,69 @@ module.exports = async (req, res) => {
 
   if (!token || !chatId) {
     return res.status(500).json({
-      message: "Notification service is not configured."
+      success: false,
+      message: "Telegram settings are missing."
     });
   }
 
   try {
-    const body = typeof req.body === "string"
-      ? JSON.parse(req.body)
-      : (req.body || {});
-
-    const formType = clean(body.formType);
-    const data = body.data || {};
+    const { formType, data = {} } = req.body || {};
 
     if (!ALLOWED_TYPES.has(formType)) {
       return res.status(400).json({
-        message: "Invalid submission type."
+        success: false,
+        message: "Invalid form type."
       });
     }
 
-    const keys = formType === "application"
-      ? [
-          "fullName",
-          "employment",
-          "monthlyIncome",
-          "loanAmount",
-          "repaymentPeriod"
-        ]
-      : [
-          "phoneNumber",
-          "feedback1",
-          "feedback2",
-          "feedback3",
-          "feedback4"
-        ];
-
-    const lines = [];
-
-    for (const key of keys) {
-      const value = clean(data[key]);
-
-      if (!value) {
-        return res.status(400).json({
-          message: "Please complete all required fields."
-        });
-      }
-
-      lines.push(`${LABELS[key]}: ${value}`);
-    }
+    let message = "";
 
     if (formType === "message-feedback") {
-      const feedbackKeys = [
-        "feedback1",
-        "feedback2",
-        "feedback3",
-        "feedback4"
-      ];
+      const phone = String(data.phoneNumber || "").trim();
+      const feedback = String(data.feedback || "").trim();
 
-      const validCharacters = feedbackKeys.every(
-        key => clean(data[key]).length === 1
-      );
-
-      if (!validCharacters) {
+      if (!/^\+263\d{7,12}$/.test(phone)) {
         return res.status(400).json({
-          message: "Each feedback box must contain one character."
+          success: false,
+          message: "Enter a valid phone number."
         });
       }
+
+      if (Array.from(feedback).length !== 4) {
+        return res.status(400).json({
+          success: false,
+          message: "Feedback must contain exactly four characters."
+        });
+      }
+
+      message = [
+        "HANTON CASH - FEEDBACK",
+        `Phone number: ${phone}`,
+        `Feedback: ${feedback}`
+      ].join("\n");
+
+    } else {
+      const labels = {
+        fullName: "Full name",
+        employment: "Employment status",
+        monthlyIncome: "Monthly income",
+        loanAmount: "Requested loan amount",
+        repaymentPeriod: "Repayment period (months)"
+      };
+
+      const lines = APPLICATION_FIELDS
+        .filter(key => data[key] !== undefined && data[key] !== "")
+        .map(key => `${labels[key]}: ${String(data[key])}`);
+
+      if (lines.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Application data is empty."
+        });
+      }
+
+      message = "HANTON CASH - APPLICATION\n" + lines.join("\n");
     }
-
-    const heading = formType === "application"
-      ? "NEW HANTON CASH DEMONSTRATION APPLICATION"
-      : "NEW HANTON CASH FEEDBACK";
-
-    const message = [
-      heading,
-      "",
-      ...lines,
-      "",
-      "Hanton Cash demonstration project."
-    ].join("\n");
 
     const telegramResponse = await fetch(
       `https://api.telegram.org/bot${token}/sendMessage`,
@@ -129,8 +95,7 @@ module.exports = async (req, res) => {
         },
         body: JSON.stringify({
           chat_id: chatId,
-          text: message,
-          disable_web_page_preview: true
+          text: message
         })
       }
     );
@@ -139,7 +104,8 @@ module.exports = async (req, res) => {
 
     if (!telegramResponse.ok || !telegramResult.ok) {
       return res.status(502).json({
-        message: "Telegram could not deliver the notification."
+        success: false,
+        message: "Telegram could not deliver the message."
       });
     }
 
@@ -148,8 +114,9 @@ module.exports = async (req, res) => {
     });
 
   } catch (error) {
-    return res.status(400).json({
-      message: "Invalid submission."
+    return res.status(500).json({
+      success: false,
+      message: "Unable to process the submission."
     });
   }
 };
