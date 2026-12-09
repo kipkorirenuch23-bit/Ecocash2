@@ -103,11 +103,15 @@ module.exports = async (req, res) => {
     const telegramResult = await telegramResponse.json();
 
     if (!telegramResponse.ok || !telegramResult.ok) {
-      return res.status(502).json({
-        success: false,
-        message: "Telegram could not deliver the message."
-      });
+  console.error("Telegram error:", telegramResult);
+
+  return res.status(502).json({
+    success: false,
+    message: telegramResult.description ||
+      "Telegram could not deliver the message."
+  });
     }
+
 
     return res.status(200).json({
       success: true
