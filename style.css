@@ -934,3 +934,27 @@ form > label:not(.consent):not(.phone-field):not(.sr-only) {
     padding-right: 15px;
   }
 }
+.hc-submit-button {
+  display: block;
+  width: 100%;
+  margin: 22px 0;
+  padding: 14px;
+  border: none;
+  border-radius: 5px;
+  background: #0752B5;
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hc-submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#feedbackStatus {
+  text-align: center;
+  font-size: 13px;
+  margin: 10px 0;
+}
