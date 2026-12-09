@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hanton Cash | Loan Application</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span>Hanton</span><strong>Cash</strong>
+    </a>
+
+    <button class="menu-toggle" type="button"
+      aria-label="Open menu" aria-expanded="false">☰</button>
+
+    <nav class="site-nav">
+      <a href="index.html">Home</a>
+      <a href="application.html" aria-current="page">Apply</a>
+      <a href="message.html">Message &amp; Feedback</a>
+    </nav>
+  </header>
+
+  <main class="form-wrap">
+    <section class="form-card">
+
+      <h1>Loan Application</h1>
+
+      <form data-telegram-form="application">
+
+        <label for="fullName">Full name</label>
+        <input
+          id="fullName"
+          name="fullName"
+          type="text"
+          placeholder="Enter your full name"
+          autocomplete="name"
+          required
+          maxlength="100"
+        >
+
+        <label for="employment">Employment status</label>
+        <select id="employment" name="employment" required>
+          <option value="">Select your employment status</option>
+          <option>Employed</option>
+          <option>Self-employed</option>
+          <option>Student</option>
+          <option>Unemployed</option>
+          <option>Other</option>
+        </select>
+
+        <label for="income">Monthly income</label>
+        <input
+          id="income"
+          name="monthlyIncome"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="Enter your monthly income"
+          required
+        >
+
+        <label for="requestedAmount">Loan amount</label>
+        <input
+          id="requestedAmount"
+          name="loanAmount"
+          type="number"
+          min="100"
+          max="5000"
+          step="1"
+          placeholder="Enter loan amount"
+          required
+        >
+
+        <label for="repayment">Repayment period (months)</label>
+        <select id="repayment" name="repaymentPeriod" required>
+          <option value="">Select repayment period</option>
+          <option value="6">6 months</option>
+          <option value="12">12 months</option>
+          <option value="18">18 months</option>
+          <option value="24">24 months</option>
+          <option value="36">36 months</option>
+          <option value="48">48 months</option>
+          <option value="60">60 months</option>
+        </select>
+
+        <label class="consent">
+          <input
+            type="checkbox"
+            name="consent"
+            value="Yes"
+            required
+          >
+          I agree that this information may be used to respond
+          to my demonstration application.
+        </label>
+
+        <button class="primary-button" type="submit">
+          SUBMIT APPLICATION
+        </button>
+
+        <p class="form-status" role="status" aria-live="polite"></p>
+
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
